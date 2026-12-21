@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Signal Desk</title>
+<style>
+:root{--bg:#10151f;--p:#182030;--t:#e8ecf3;--m:#8c97ab;--g:#22b88a;--r:#ef5466;--au:#e5b84b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif;padding:10px;max-width:900px;margin:auto}
+h1{font:700 22px Georgia,serif;color:var(--au);margin:4px 0}
+select,button{background:var(--p);color:var(--t);border:1px solid #2c374c;border-radius:6px;padding:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
+canvas{width:100%;height:380px;background:var(--p);border-radius:8px;display:block}
+.box{background:var(--p);border-radius:8px;padding:10px;margin:8px 0;line-height:1.6}
+.BUY{color:var(--g)}.SELL{color:var(--r)}.WAIT,small{color:var(--m)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:7px 5px;text-align:left;border-bottom:1px solid #2c374c;white-space:nowrap}tbody tr{cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Gold Signal Desk</h1>
+<div id="status">Connecting…</div>
+<div class="row">
+<select id="sym" aria-label="Market"></select>
+<select id="tf" aria-label="Timeframe"><option>1m</option><option>5m</option></select>
+<select id="st" aria-label="Strategy"><option value="best">Best of 3</option><option value="0">EMA trend cross</option><option value="1">RSI pullback</option><option value="2">Breakout + volume</option></select>
+<button id="snd">Sound off</button>
+</div>
+<div class="row"><button id="bt">Backtest all strategies</button><button id="auto">Auto paper trade: off</button></div>
+<div class="box wrap" id="btout">Backtest shows which strategy and timeframe worked best recently on the selected market.</div>
+<div class="box" id="paper">No paper trade yet.</div>
+<div class="box" id="sig">Loading…</div>
+<canvas id="c"></canvas>
+<div class="box"><b>Best trade now</b><div id="best">Scanning…</div></div>
+<div class="box wrap"><table><thead><tr><th>Market</th><th>TF</th><th>Signal</th><th>Strategy</th><th>Past win</th></tr></thead><tbody id="scan"></tbody></table></div>
+<small>Signals use closed candles. “Past win” = TP1 hit before SL on recent candles, without fees or spread. Not financial advice; test on demo first.</small>
+<script>
+const M={XAUUSDT:'Gold',XAGUSDT:'Silver',PAXGUSDT:'PAX Gold',BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',SOLUSDT:'Solana',BNBUSDT:'BNB',XRPUSDT:'XRP'};
+const N=['EMA trend cross','RSI pullback','Breakout + volume'],$=id=>document.getElementById(id);
+let demo=false,data=[],sound=false,last='',busy=false,scanning=false;
+for(const k in M)$('sym').add(new Option(M[k],k));
+
+function fake(s,tf){let p={XAUUSDT:4000,XAGUSDT:60,PAXGUSDT:4000,BTCUSDT:80000}[s]||500,a=[],step=tf=='1m'?6e4:3e5,t=Date.now()-500*step;
+for(let i=0;i<500;i++){const o=p,c=o*(1+(Math.random()-.5)*.002);a.push({t:t+i*step,o,c,h:Math.max(o,c)*1.0004,l:Math.min(o,c)*.9996,v:Math.random()*100});p=c}return a}
+
+async function get(s,tf,n=500){
+ try{const r=await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${s}&interval=${tf}&limit=${n}`,{signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw 0;const j=await r.json();demo=false;
+  return j.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}))
+ }catch(e){demo=true;return fake(s,tf)}
+}
+const ema=(a,n)=>{let e=a[0];return a.map(x=>e+=(x-e)*2/(n+1))};
+function ind(d){const c=d.map(x=>x.c),up=c.map((x,i)=>Math.max(x-(c[i-1]??x),0)),dn=c.map((x,i)=>Math.max((c[i-1]??x)-x,0));
+ const u=ema(up,27),w=ema(dn,27),tr=d.map((x,i)=>{const p=c[i-1]??x.c;return Math.max(x.h-x.l,Math.abs(x.h-p),Math.abs(x.l-p))});
+ return{f:ema(c,9),s:ema(c,21),long:ema(c,200),rsi:u.map((x,i)=>100*x/(x+w[i]||1)),atr:ema(tr,27)}}
+
+function rule(d,I,i,k){const x=d[i],up=x.c>I.long[i];
+ if(k==0){if(up&&I.f[i]>I.s[i]&&I.f[i-1]<=I.s[i-1])return'BUY';if(!up&&I.f[i]<I.s[i]&&I.f[i-1]>=I.s[i-1])return'SELL'}
+ if(k==1){if(up&&I.rsi[i-1]<40&&I.rsi[i]>=40)return'BUY';if(!up&&I.rsi[i-1]>60&&I.rsi[i]<=60)return'SELL'}
+ if(k==2){const p=d.slice(i-20,i),v=p.reduce((a,b)=>a+b.v,0)/20;if(x.v>v*1.3){if(up&&x.c>Math.max(...p.map(b=>b.h)))return'BUY';if(!up&&x.c<Math.min(...p.map(b=>b.l)))return'SELL'}}
+}
+function trade(d,I,i,side,k){const e=d[i].c,R=I.atr[i]*1.5*(side=='BUY'?1:-1);
+ const T={side,k,i,e,sl:e-R,tp1:e+R,tp2:e+2*R,state:'Open',end:d.length-1};
+ for(let j=i+1;j<d.length;j++){const b=d[j],buy=side=='BUY';
+  if(buy?b.l<=T.sl:b.h>=T.sl){T.state='SL hit';T.end=j;break}
+  if(buy?b.h>=T.tp1:b.l<=T.tp1){T.state='TP1 hit';T.end=j;break}}
+ return T}
+function analyse(d,pick){const I=ind(d),all=[0,1,2].map(k=>{let w=0,n=0,sig=null,busyTill=0;
+  for(let i=200;i<d.length-1;i++){const side=rule(d,I,i,k);if(!side||i<busyTill)continue;
+   const T=trade(d,I,i,side,k);busyTill=T.end;sig=T;if(T.state!='Open'){n++;if(T.state[0]=='T')w++}}
+  return{k,n,win:n?Math.round(100*w/n):0,sig,score:(w+1)/(n+2)}});
+ const fresh=a=>a.sig&&a.sig.state=='Open'&&d.length-2-a.sig.i<=3;
+ const list=pick=='best'?all:[all[+pick]];
+ list.sort((a,b)=>fresh(b)-fresh(a)||b.score-a.score);
+ return{...list[0],live:!!fresh(list[0])}}
+
+const fmt=x=>x.toFixed(x<10?4:2);
+function draw(a){const cv=$('c'),g=cv.getContext('2d'),W=cv.clientWidth,H=380,q=devicePixelRatio||1;cv.width=W*q;cv.height=H*q;g.scale(q,q);
+ const from=data.length-70,v=data.slice(from),T=a.live?a.sig:null,pw=W-64,cw=pw/82;
+ const vals=v.flatMap(b=>[b.h,b.l]);if(T)vals.push(T.sl,T.tp2);
+ const hi=Math.max(...vals),lo=Math.min(...vals),Y=p=>12+(hi-p)/(hi-lo||1)*(H-24),X=i=>i*cw+cw/2;
+ if(T){const x=X(Math.max(T.i-from,0)),y=Y(T.e);g.fillStyle='#22b88a33';g.fillRect(x,Math.min(y,Y(T.tp2)),pw-x,Math.abs(Y(T.tp2)-y));
+  g.fillStyle='#ef546633';g.fillRect(x,Math.min(y,Y(T.sl)),pw-x,Math.abs(Y(T.sl)-y))}
+ v.forEach((b,i)=>{g.fillStyle=g.strokeStyle=b.c>=b.o?'#22b88a':'#ef5466';g.beginPath();g.moveTo(X(i),Y(b.h));g.lineTo(X(i),Y(b.l));g.stroke();
+  g.fillRect(X(i)-cw*.35,Y(Math.max(b.o,b.c)),cw*.7,Math.max(1,Math.abs(Y(b.o)-Y(b.c))))});
+ g.font='11px system-ui';
+ const line=(p,col,t)=>{g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(0,Y(p));g.lineTo(pw,Y(p));g.stroke();g.fillText(t,pw+3,Y(p)-2);g.fillText(fmt(p),pw+3,Y(p)+10)};
+ if(T){line(T.e,'#e8ecf3','Entry');line(T.sl,'#ef5466','SL');line(T.tp1,'#22b88a','TP1');line(T.tp2,'#22b88a','TP2')}
+ line(v.at(-1).c,'#e5b84b','')}
+
+const levels=T=>`Entry ${fmt(T.e)} | <span class="SELL">SL ${fmt(T.sl)}</span> | <span class="BUY">TP1 ${fmt(T.tp1)} | TP2 ${fmt(T.tp2)}</span>`;
+function status(){$('status').innerHTML=demo?'<b class="SELL">DEMO DATA (random, do not trade). Open this file in Chrome with internet.</b>':'<span class="BUY">● Live: Binance futures</span> '+new Date().toLocaleTimeString()}
+async function tick(){if(busy)return;busy=true;const s=$('sym').value,tf=$('tf').value,d=await get(s,tf);busy=false;
+ if(s!=$('sym').value||tf!=$('tf').value)return tick();
+ data=d;const a=analyse(d,$('st').value);paperStep(d,a,s,tf);const side=a.live?a.sig.side:'WAIT';status();draw(a);
+ $('sig').innerHTML=`<b class="${side}" style="font-size:22px">${side}</b> ${M[s]} ${fmt(d.at(-1).c)}<br>${N[a.k]} (past win ${a.win}% of ${a.n})<br>`+(a.live?levels(a.sig):'No fresh setup. Wait.');
+ const key=s+tf+side+(a.sig?d[a.sig.i].t:'');if(a.live&&key!=last&&sound){const A=new AudioContext(),o=A.createOscillator();o.connect(A.destination);o.start();o.stop(A.currentTime+.3)}last=key}
+async function scan(){if(scanning)return;scanning=true;const out=[];
+ await Promise.all(Object.keys(M).flatMap(s=>['1m','5m'].map(async tf=>{const d=await get(s,tf);out.push({s,tf,...analyse(d,'best')})})));
+ out.sort((a,b)=>b.live-a.live||b.score-a.score);
+ $('scan').innerHTML=out.map(r=>{const side=r.live?r.sig.side:'WAIT';return`<tr tabindex="0" data-s="${r.s}" data-tf="${r.tf}"><td>${M[r.s]}</td><td>${r.tf}</td><td class="${side}"><b>${side}</b></td><td>${N[r.k]}</td><td>${r.win}% (${r.n})</td></tr>`}).join('');
+ const b=out.find(r=>r.live&&r.n>=5&&r.win>=55);
+ $('best').innerHTML=demo?'Live data needed.':b?`<b class="${b.sig.side}">${b.sig.side} ${M[b.s]} ${b.tf}</b> (${N[b.k]}, past win ${b.win}%)<br>${levels(b.sig)}`:'No strong setup right now. No trade is better than a weak one.';
+ scanning=false}
+$('scan').onclick=e=>{const r=e.target.closest('tr');if(!r||pos)return;$('sym').value=r.dataset.s;$('tf').value=r.dataset.tf;$('st').value='best';tick();scrollTo(0,0)};
+['sym','tf','st'].forEach(i=>$(i).onchange=tick);
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off'};
+let auto=false,pos=null,used='',testedAt=0,choice=null,wins=0,losses=0,total=0,testing=false;
+const FEE=.001; // estimated round-trip cost: 0.1% of price
+function test(d,k){const I=ind(d);let n=0,w=0,net=0,till=0;
+ for(let i=200;i<d.length-1;i++){const side=rule(d,I,i,k);if(!side||i<till)continue;const T=trade(d,I,i,side,k);till=T.end;
+  if(T.state=='Open')continue;const win=T.state[0]=='T';n++;w+=win;net+=(win?1:-1)-FEE*T.e/Math.abs(T.e-T.sl)}
+ return{k,n,win:n?Math.round(100*w/n):0,net}}
+async function backtest(){if(testing||pos)return;testing=true;$('btout').textContent='Testing…';const s=$('sym').value,rows=[];
+ for(const tf of['1m','5m']){const d=await get(s,tf,1500);[0,1,2].forEach(k=>rows.push({tf,...test(d,k)}))}
+ rows.sort((a,b)=>b.net-a.net);choice=rows.find(r=>r.n>=10&&r.net>0)||null;testedAt=Date.now();
+ $('btout').innerHTML=(demo?'<b class="SELL">DEMO results, random data</b><br>':'')+`<b>${M[s]}</b>: `+(choice?`best is <span class="BUY">${N[choice.k]} on ${choice.tf}</span>, applied.`:'<span class="SELL">no strategy made profit after fees. No trade.</span>')+
+ '<table><tr><th>Strategy</th><th>TF</th><th>Trades</th><th>Win</th><th>Net R</th></tr>'+rows.map(r=>`<tr><td>${N[r.k]}</td><td>${r.tf}</td><td>${r.n}</td><td>${r.win}%</td><td class="${r.net>0?'BUY':'SELL'}">${r.net.toFixed(1)}</td></tr>`).join('')+'</table>';
+ if(choice&&s==$('sym').value){$('st').value=choice.k;$('tf').value=choice.tf}
+ testing=false;tick()}
+function lock(on){['sym','tf','st','bt'].forEach(i=>$(i).disabled=on)}
+function record(text){$('paper').innerHTML=text+`<br>Wins ${wins} | Losses ${losses} | Net ${total.toFixed(2)} R`}
+function paperStep(d,a,s,tf){const price=d.at(-1).c;
+ if(pos){if(pos.s!=s||pos.tf!=tf||demo)return;const buy=pos.side=='BUY',lost=buy?price<=pos.sl:price>=pos.sl,won=buy?price>=pos.tp1:price<=pos.tp1;
+  if(lost||won){const r=(buy?price-pos.e:pos.e-price)/Math.abs(pos.e-pos.sl)-FEE*pos.e/Math.abs(pos.e-pos.sl);total+=r;won?wins++:losses++;record(`${won?'TP1':'SL'} hit: ${r.toFixed(2)} R`);pos=null;lock(false);return}}
+ else if(auto&&!demo&&!testing&&choice&&a.live&&$('st').value==choice.k&&tf==choice.tf){
+  const g=a.sig,key=s+tf+d[g.i].t,buy=g.side=='BUY';
+  if(key!=used&&(buy?price>g.sl&&price<g.tp1:price<g.sl&&price>g.tp1)){used=key;const R=Math.abs(g.e-g.sl)*(buy?1:-1);
+   pos={s,tf,side:g.side,e:price,sl:price-R,tp1:price+R,tp2:price+2*R,t:d.at(-1).t};lock(true);record(`Open ${g.side} ${M[s]} ${tf}<br>${levels(pos)}`)}}
+ if(pos&&pos.s==s&&pos.tf==tf){a.live=true;a.sig={...pos,i:d.findIndex(b=>b.t==pos.t)}}}
+$('bt').onclick=backtest;
+$('auto').onclick=async()=>{auto=!auto;$('auto').textContent='Auto paper trade: '+(auto?'on':'off');
+ if(auto){record('Waiting for a fresh signal.');await backtest()}else{if(pos){pos=null;lock(false)}record('Auto stopped. Open paper trade cancelled.')}};
+$('sym').addEventListener('change',()=>{choice=null;if(auto)backtest()});
+setInterval(()=>{if(auto&&!pos&&Date.now()-testedAt>9e5)backtest()},6e4);
+tick();scan();setInterval(tick,3000);setInterval(scan,30000);
+</script>
+</body>
+</html>
