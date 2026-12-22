@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exness Signal Desk</title>
+<style>
+:root{--bg:#0b0e14;--p:#141a24;--b:#232c3b;--t:#e6eaf2;--m:#8a94a6;--g:#2ebd85;--r:#f6465d;--bl:#3b82f6;--y:#e0b13c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;padding:0 0 40px}
+header{display:flex;align-items:center;gap:10px;padding:14px 12px 8px;flex-wrap:wrap}
+#dot{width:12px;height:12px;border-radius:50%;background:var(--r)}
+#dot.on{background:var(--g)}
+#sy{font-size:20px;font-weight:700}
+#pr{margin-left:auto;font-size:20px;font-weight:700}
+.seg{display:flex;border:1px solid var(--b);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--m);padding:9px 11px;font-size:15px;cursor:pointer}
+.seg .a{background:var(--bl);color:#fff}
+.row{display:flex;gap:8px;padding:4px 12px}
+input,select{background:var(--p);border:1px solid var(--b);color:var(--t);border-radius:8px;padding:11px;font-size:15px;min-width:0}
+#q{flex:1}
+button{font-size:15px;cursor:pointer}
+.pb{background:var(--bl);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:600}
+.sc{flex:1;background:#2c4a8a;color:#cfe0ff;border:0;border-radius:8px;padding:12px 4px;font-weight:600}
+.sc:disabled{opacity:.5;cursor:not-allowed}
+.row label{display:flex;align-items:center;gap:6px;color:var(--m)}
+#rk{width:70px}
+canvas{display:block;width:100%;height:52vh;min-height:320px;border-top:1px solid var(--b);border-bottom:1px solid var(--b);margin-top:8px}
+.cbn{flex:1;background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px 4px}
+.tr span:last-child{text-align:right;margin-left:10px}
+#sb{padding:10px 12px;font-weight:600}
+#msg{padding:0 12px 6px;color:var(--m);font-size:13px}
+h3{margin:14px 12px 8px;color:var(--m);font-weight:500;font-size:16px}
+.card{margin:0 12px 10px;padding:12px;background:var(--p);border:1px solid var(--b);border-left:4px solid var(--g);border-radius:10px}
+.card.S{border-left-color:var(--r)}
+.card .h{font-weight:700;font-size:17px}
+.card.L .h{color:var(--g)}
+.card.S .h{color:var(--r)}
+.tag{display:inline-block;border:1px solid var(--b);border-radius:14px;padding:2px 10px;margin-left:6px;font-size:13px;color:var(--t);font-weight:400}
+.card p{margin:6px 0 0;line-height:1.45}
+.m{color:var(--m);font-size:13px}
+.w{color:var(--y)}
+.tr{display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--b);cursor:pointer}
+.cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cp{background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px 10px;font-size:14px;font-weight:600}
+.cp.e{border-color:#8b93a7}
+.cp.s{color:var(--r);border-color:var(--r)}
+.cp.t{color:var(--g);border-color:var(--g)}
+.cp.z{color:var(--y);border-color:var(--y)}
+.cp.ok{background:var(--g);color:#000}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.sg div{background:var(--p);border:1px solid var(--b);border-radius:10px;padding:10px}
+.sg b{display:block;font-size:20px;margin-top:2px}
+#st{padding:0 12px 8px;color:var(--t)}
+#clr{margin:12px;background:none;border:1px solid var(--b);color:var(--m);border-radius:8px;padding:9px}
+.g{color:var(--g)}
+.r{color:var(--r)}
+.ch{display:inline-block;border:1px solid var(--b);border-radius:12px;padding:1px 8px;margin:0 4px 4px 0;font-size:13px}
+#pl{margin:0 12px 10px;padding:12px;background:var(--p);border:1px solid var(--b);border-radius:10px;line-height:1.55}#pl:empty{display:none}.pp{margin-top:8px;padding-top:8px;border-top:1px solid var(--b)}
+#chips{max-height:118px;overflow-y:auto;padding-bottom:6px}
+.tv-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;background:var(--p);border-top:1px solid var(--b);border-bottom:1px solid var(--b)}
+.tv-bar .m{margin-right:auto}
+.tv-btn{background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600}
+.tv-btn.on{background:var(--bl);border-color:var(--bl);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <i id="dot"></i>
+  <b id="sy">XAUUSD</b>
+  <div class="seg" id="tfs"></div>
+  <span id="pr">–</span>
+</header>
+
+<div class="row">
+  <input id="q" list="dl" placeholder="Exness pair: XAUUSD, BTCUSD, EURUSD, US30..." autocapitalize="none">
+  <datalist id="dl"></datalist>
+  <button class="pb" id="an">Analyse</button>
+</div>
+
+<div class="row">
+  <button class="sc" data-tf="1m">AUTO 1m</button>
+  <button class="sc" data-tf="5m">AUTO 5m</button>
+</div>
+
+<div class="row">
+  <button class="cbn" id="mab" style="padding:12px;font-size:15px">📊 Market Analyze (kaun si strategy, kis time frame)</button>
+</div>
+<div id="ma" style="padding:0 12px 6px"></div>
+
+<div class="row">
+  <label>Risk $<input id="rk" type="number" value="1" min="0.1" step="0.5"></label>
+  <select id="min">
+    <option value="65">Normal</option>
+    <option value="75" selected>Strict</option>
+    <option value="85">Sniper</option>
+  </select>
+</div>
+
+<div class="row">
+  <select id="cat" style="flex:1">
+    <option value="">All Exness Markets</option>
+    <option value="Metals">Metals (Gold, Silver...)</option>
+    <option value="Crypto">Crypto (All Exness Coins)</option>
+    <option value="Forex">Forex (Majors & Crosses)</option>
+    <option value="Indices">Indices (US30, USTEC...)</option>
+    <option value="Energies">Energies (Oil, Gas)</option>
+    <option value="Stocks">Stocks (US Tech)</option>
+  </select>
+</div>
+
+<div class="row" id="chips" style="flex-wrap:wrap"></div>
+
+<!-- Feed switcher bar for primary/fallback TradingView feeds -->
+<div class="tv-bar" id="tvbar">
+  <span class="m" id="tvlbl">Feed: EXNESS</span>
+  <button type="button" class="tv-btn on" id="tvPrimary">Primary</button>
+  <button type="button" class="tv-btn" id="tvAlt">Alt Feed</button>
+  <button type="button" class="tv-btn" id="tvBn">Binance</button>
+</div>
+<!-- Live TradingView Chart using per-symbol feed mapping + fallback -->
+<div id="tv" style="height:420px"></div>
+<p class="m" style="padding:0 12px">Chart: TradingView (auto Exness + fallback feed). Scanner/Tracker: Live Binance Futures &amp; Spot feed + Exness Price Sync.</p>
+
+<!-- Exness price offset input for cards, plan, and live display -->
+<div class="row">
+  <input id="ex" type="number" step="any" inputmode="decimal" style="flex:1" placeholder="Exness ki exact price likhein (offset sync ke liye)">
+  <button type="button" class="pb" id="exSync" style="padding:11px 12px">Sync</button>
+  <button type="button" class="cbn" id="exRst" style="flex:0 0 auto;padding:11px 12px">Reset</button>
+</div>
+<p class="m" id="exm" style="padding:0 12px"></p>
+
+<!-- Hidden canvas kept for compatibility with existing resize/zoom controls -->
+<div style="display:none">
+  <canvas id="cv"></canvas>
+  <div class="row">
+    <button class="cbn" id="b1">Pura din</button>
+    <button class="cbn" id="b2">Zoom +</button>
+    <button class="cbn" id="b3">Zoom −</button>
+    <button class="cbn" id="b4">Live ⏩</button>
+  </div>
+</div>
+
+<div id="sb"></div>
+<div id="ag" style="padding:0 12px 6px;font-size:13px;color:var(--m)"></div>
+<div id="pl"></div>
+<div id="msg"></div>
+
+<h3>Best trade</h3>
+<div id="best"></div>
+
+<h3>Live tracker</h3>
+<div id="trk"></div>
+<button id="clr">Tracker saaf karein</button>
+
+<h3>Total hisaab</h3>
+<div id="st"></div>
+
+<h3>Auto mode</h3>
+<div id="au" style="padding:0 12px 20px"></div>
+
+<h3>Strategy chunav (live)</h3>
+<div class="row" style="padding:0 12px 14px">
+  <label class="m" style="flex:1">1m<br>
+    <select id="sm1m" style="width:100%;background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px">
+      <option value="sc">EMA 9/15 Scalp</option>
+      <option value="lb">London Breakout</option>
+      <option value="vw">VWAP Reclaim</option>
+      <option value="op">NY Pullback</option>
+    </select>
+  </label>
+  <label class="m" style="flex:1">5m<br>
+    <select id="sm5m" style="width:100%;background:#1c2536;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:9px">
+      <option value="sc">EMA 9/15 Scalp</option>
+      <option value="lb">London Breakout</option>
+      <option value="vw">VWAP Reclaim</option>
+      <option value="op">NY Pullback</option>
+    </select>
+  </label>
+</div>
+
+<h3>Backtest (Live Market Data)</h3>
+<div class="row" style="padding:0 12px">
+  <button class="cbn" data-b="1m">1m</button>
+  <button class="cbn" data-b="5m">5m</button>
+</div>
+<div id="bt" style="padding:10px 12px 30px"></div>
+
+<script>
+// Complete Exness Global catalog mapped to TradingView EXNESS: feeds (with tvAlt fallback) and public market endpoints
+const EXNESS_DB = {
+  Metals: [
+    {ex:'XAUUSD', name:'Gold', bn:'XAUUSDT', type:'fapi', tv:'EXNESS:XAUUSD', tvAlt:'OANDA:XAUUSD'},
+    {ex:'XAGUSD', name:'Silver', bn:'XAGUSDT', type:'fapi', tv:'EXNESS:XAGUSD', tvAlt:'OANDA:XAGUSD'},
+    {ex:'XPTUSD', name:'Platinum', bn:'XPTUSDT', type:'fapi', tv:'EXNESS:XPTUSD', tvAlt:'OANDA:XPTUSD'},
+    {ex:'XPDUSD', name:'Palladium', bn:'XPDUSDT', type:'fapi', tv:'EXNESS:XPDUSD', tvAlt:'OANDA:XPDUSD'},
+    {ex:'XCUUSD', name:'Copper', bn:'COPPERUSDT', type:'fapi', tv:'EXNESS:XCUUSD', tvAlt:'OANDA:XCUUSD'}
+  ],
+  Crypto: [
+    {ex:'BTCUSD', name:'Bitcoin', bn:'BTCUSDT', type:'fapi', tv:'EXNESS:BTCUSD', tvAlt:'BINANCE:BTCUSDT'},
+    {ex:'ETHUSD', name:'Ethereum', bn:'ETHUSDT', type:'fapi', tv:'EXNESS:ETHUSD', tvAlt:'BINANCE:ETHUSDT'},
+    {ex:'SOLUSD', name:'Solana', bn:'SOLUSDT', type:'fapi', tv:'EXNESS:SOLUSD', tvAlt:'BINANCE:SOLUSDT'},
+    {ex:'XRPUSD', name:'Ripple', bn:'XRPUSDT', type:'fapi', tv:'EXNESS:XRPUSD', tvAlt:'BINANCE:XRPUSDT'},
+    {ex:'BNBUSD', name:'BNB', bn:'BNBUSDT', type:'fapi', tv:'EXNESS:BNBUSD', tvAlt:'BINANCE:BNBUSDT'},
+    {ex:'DOGEUSD', name:'Dogecoin', bn:'DOGEUSDT', type:'fapi', tv:'EXNESS:DOGEUSD', tvAlt:'BINANCE:DOGEUSDT'},
+    {ex:'ADAUSD', name:'Cardano', bn:'ADAUSDT', type:'fapi', tv:'EXNESS:ADAUSD', tvAlt:'BINANCE:ADAUSDT'},
+    {ex:'AVAXUSD', name:'Avalanche', bn:'AVAXUSDT', type:'fapi', tv:'EXNESS:AVAXUSD', tvAlt:'BINANCE:AVAXUSDT'},
+    {ex:'LINKUSD', name:'Chainlink', bn:'LINKUSDT', type:'fapi', tv:'EXNESS:LINKUSD', tvAlt:'BINANCE:LINKUSDT'},
+    {ex:'DOTUSD', name:'Polkadot', bn:'DOTUSDT', type:'fapi', tv:'BINANCE:DOTUSDT', tvAlt:'COINBASE:DOTUSD'},
+    {ex:'LTCUSD', name:'Litecoin', bn:'LTCUSDT', type:'fapi', tv:'EXNESS:LTCUSD', tvAlt:'BINANCE:LTCUSDT'},
+    {ex:'BCHUSD', name:'Bitcoin Cash', bn:'BCHUSDT', type:'fapi', tv:'EXNESS:BCHUSD', tvAlt:'BINANCE:BCHUSDT'},
+    {ex:'UNIUSD', name:'Uniswap', bn:'UNIUSDT', type:'fapi', tv:'BINANCE:UNIUSDT', tvAlt:'COINBASE:UNIUSD'},
+    {ex:'ATOMUSD', name:'Cosmos', bn:'ATOMUSDT', type:'fapi', tv:'BINANCE:ATOMUSDT', tvAlt:'COINBASE:ATOMUSD'},
+    {ex:'FILUSD', name:'Filecoin', bn:'FILUSDT', type:'fapi', tv:'BINANCE:FILUSDT', tvAlt:'BINANCE:FILUSDC'},
+    {ex:'NEARUSD', name:'NEAR', bn:'NEARUSDT', type:'fapi', tv:'BINANCE:NEARUSDT', tvAlt:'COINBASE:NEARUSD'},
+    {ex:'APTUSD', name:'Aptos', bn:'APTUSDT', type:'fapi', tv:'BINANCE:APTUSDT', tvAlt:'COINBASE:APTUSD'},
+    {ex:'ARBUSD', name:'Arbitrum', bn:'ARBUSDT', type:'fapi', tv:'BINANCE:ARBUSDT', tvAlt:'COINBASE:ARBUSD'},
+    {ex:'OPUSD', name:'Optimism', bn:'OPUSDT', type:'fapi', tv:'BINANCE:OPUSDT', tvAlt:'COINBASE:OPUSD'},
+    {ex:'SUIUSD', name:'Sui', bn:'SUIUSDT', type:'fapi', tv:'BINANCE:SUIUSDT', tvAlt:'COINBASE:SUIUSD'},
+    {ex:'TRXUSD', name:'TRON', bn:'TRXUSDT', type:'fapi', tv:'BINANCE:TRXUSDT', tvAlt:'BINANCE:TRXUSDC'},
+    {ex:'TONUSD', name:'Toncoin', bn:'TONUSDT', type:'fapi', tv:'BINANCE:TONUSDT', tvAlt:'OKX:TONUSDT'},
+    {ex:'AAVEUSD', name:'Aave', bn:'AAVEUSDT', type:'fapi', tv:'BINANCE:AAVEUSDT', tvAlt:'COINBASE:AAVEUSD'},
+    {ex:'INJUSD', name:'Injective', bn:'INJUSDT', type:'fapi', tv:'BINANCE:INJUSDT', tvAlt:'BINANCE:INJUSDC'},
+    {ex:'ETCUSD', name:'Ethereum Classic', bn:'ETCUSDT', type:'fapi', tv:'BINANCE:ETCUSDT', tvAlt:'COINBASE:ETCUSD'},
+    {ex:'XLMUSD', name:'Stellar', bn:'XLMUSDT', type:'fapi', tv:'BINANCE:XLMUSDT', tvAlt:'COINBASE:XLMUSD'},
+    {ex:'ALGOUSD', name:'Algorand', bn:'ALGOUSDT', type:'fapi', tv:'BINANCE:ALGOUSDT', tvAlt:'COINBASE:ALGOUSD'},
+    {ex:'VETUSD', name:'VeChain', bn:'VETUSDT', type:'fapi', tv:'BINANCE:VETUSDT', tvAlt:'BINANCE:VETUSDC'},
+    {ex:'ICPUSD', name:'Internet Computer', bn:'ICPUSDT', type:'fapi', tv:'BINANCE:ICPUSDT', tvAlt:'COINBASE:ICPUSD'},
+    {ex:'SHIBUSD', name:'Shiba Inu', bn:'1000SHIBUSDT', type:'fapi', scale:0.001, tv:'BINANCE:SHIBUSDT', tvAlt:'COINBASE:SHIBUSD'},
+    {ex:'PEPEUSD', name:'Pepe', bn:'1000PEPEUSDT', type:'fapi', scale:0.001, tv:'BINANCE:PEPEUSDT', tvAlt:'BINANCE:1000PEPEUSDT'}
+  ],
+  Forex: [
+    {ex:'EURUSD', name:'EUR/USD', bn:'EURUSDT', type:'spot', tv:'EXNESS:EURUSD', tvAlt:'OANDA:EURUSD'},
+    {ex:'GBPUSD', name:'GBP/USD', bn:'GBPUSDT', type:'spot', tv:'EXNESS:GBPUSD', tvAlt:'OANDA:GBPUSD'},
+    {ex:'AUDUSD', name:'AUD/USD', bn:'AUDUSDT', type:'spot', tv:'EXNESS:AUDUSD', tvAlt:'OANDA:AUDUSD'},
+    {ex:'NZDUSD', name:'NZD/USD', bn:'NZDUSDT', type:'spot', tv:'EXNESS:NZDUSD', tvAlt:'OANDA:NZDUSD'},
+    {ex:'USDJPY', name:'USD/JPY', bn:'USDJPY', type:'tvonly', tv:'EXNESS:USDJPY', tvAlt:'OANDA:USDJPY'},
+    {ex:'USDCAD', name:'USD/CAD', bn:'USDCAD', type:'tvonly', tv:'EXNESS:USDCAD', tvAlt:'OANDA:USDCAD'},
+    {ex:'USDCHF', name:'USD/CHF', bn:'USDCHF', type:'tvonly', tv:'EXNESS:USDCHF', tvAlt:'OANDA:USDCHF'},
+    {ex:'EURJPY', name:'EUR/JPY', bn:'EURJPY', type:'tvonly', tv:'EXNESS:EURJPY', tvAlt:'OANDA:EURJPY'},
+    {ex:'GBPJPY', name:'GBP/JPY', bn:'GBPJPY', type:'tvonly', tv:'EXNESS:GBPJPY', tvAlt:'OANDA:GBPJPY'},
+    {ex:'EURGBP', name:'EUR/GBP', bn:'EURGBP', type:'tvonly', tv:'EXNESS:EURGBP', tvAlt:'OANDA:EURGBP'},
+    {ex:'AUDJPY', name:'AUD/JPY', bn:'AUDJPY', type:'tvonly', tv:'EXNESS:AUDJPY', tvAlt:'OANDA:AUDJPY'},
+    {ex:'EURAUD', name:'EUR/AUD', bn:'EURAUD', type:'tvonly', tv:'EXNESS:EURAUD', tvAlt:'OANDA:EURAUD'},
+    {ex:'GBPAUD', name:'GBP/AUD', bn:'GBPAUD', type:'tvonly', tv:'EXNESS:GBPAUD', tvAlt:'OANDA:GBPAUD'},
+    {ex:'CADJPY', name:'CAD/JPY', bn:'CADJPY', type:'tvonly', tv:'EXNESS:CADJPY', tvAlt:'OANDA:CADJPY'}
+  ],
+  Indices: [
+    {ex:'US30', name:'Dow Jones 30', bn:'US30', type:'tvonly', tv:'EXNESS:US30', tvAlt:'CAPITALCOM:US30'},
+    {ex:'USTEC', name:'Nasdaq 100', bn:'USTEC', type:'tvonly', tv:'EXNESS:USTEC', tvAlt:'CAPITALCOM:US100'},
+    {ex:'US500', name:'S&P 500', bn:'US500', type:'tvonly', tv:'EXNESS:US500', tvAlt:'CAPITALCOM:US500'},
+    {ex:'DE30', name:'DAX 40', bn:'DE30', type:'tvonly', tv:'EXNESS:DE30', tvAlt:'CAPITALCOM:DE40'},
+    {ex:'UK100', name:'FTSE 100', bn:'UK100', type:'tvonly', tv:'EXNESS:UK100', tvAlt:'CAPITALCOM:UK100'},
+    {ex:'JP225', name:'Nikkei 225', bn:'JP225', type:'tvonly', tv:'EXNESS:JP225', tvAlt:'CAPITALCOM:JP225'}
+  ],
+  Energies: [
+    {ex:'USOIL', name:'Crude Oil WTI', bn:'USOIL', type:'tvonly', tv:'EXNESS:USOIL', tvAlt:'TVC:USOIL'},
+    {ex:'UKOIL', name:'Brent Oil', bn:'UKOIL', type:'tvonly', tv:'EXNESS:UKOIL', tvAlt:'TVC:UKOIL'},
+    {ex:'XNGUSD', name:'Natural Gas', bn:'XNGUSD', type:'tvonly', tv:'EXNESS:XNGUSD', tvAlt:'OANDA:NATGASUSD'}
+  ],
+  Stocks: [
+    {ex:'AAPL', name:'Apple', bn:'AAPL', type:'tvonly', tv:'EXNESS:AAPL', tvAlt:'NASDAQ:AAPL'},
+    {ex:'TSLA', name:'Tesla', bn:'TSLA', type:'tvonly', tv:'EXNESS:TSLA', tvAlt:'NASDAQ:TSLA'},
+    {ex:'NVDA', name:'Nvidia', bn:'NVDA', type:'tvonly', tv:'EXNESS:NVDA', tvAlt:'NASDAQ:NVDA'},
+    {ex:'AMZN', name:'Amazon', bn:'AMZN', type:'tvonly', tv:'EXNESS:AMZN', tvAlt:'NASDAQ:AMZN'},
+    {ex:'MSFT', name:'Microsoft', bn:'MSFT', type:'tvonly', tv:'EXNESS:MSFT', tvAlt:'NASDAQ:MSFT'},
+    {ex:'META', name:'Meta', bn:'META', type:'tvonly', tv:'EXNESS:META', tvAlt:'NASDAQ:META'},
+    {ex:'GOOGL', name:'Google', bn:'GOOGL', type:'tvonly', tv:'EXNESS:GOOGL', tvAlt:'NASDAQ:GOOGL'}
+  ]
+};
+
+const ALL_ITEMS = Object.entries(EXNESS_DB).flatMap(([cat, arr]) => arr.map(x => ({ ...x, cat })));
+const BY_EX = Object.fromEntries(ALL_ITEMS.map(x => [x.ex, x]));
+const SCANNABLE = ALL_ITEMS.filter(x => x.type === 'fapi' || x.type === 'spot');
+const inCat = exSym => { const v = $('cat').value; return !v || (BY_EX[exSym] && BY_EX[exSym].cat === v); };
+
+const FAPI = 'https://fapi.binance.com/fapi/v1/';
+const SPOT = 'https://api.binance.com/api/v3/';
+const W_FAPI = 'wss://fstream.binance.com/market/stream?streams=';
+const W_SPOT = 'wss://stream.binance.com:9443/stream?streams=';
+
+const RR = 1;
+const $ = id => document.getElementById(id);
+const TFM = { '1m': 1, '5m': 5, '1h': 60, '4h': 240 };
+const HTF = { '1m': '5m', '5m': '1h', '1h': '4h', '4h': '4h' };
+const EXP = { '1m': 20, '5m': 12, '15m': 8, '1h': 6, '4h': 4 };
+const HOLD = { '1m': 120, '5m': 96, '15m': 96, '1h': 72, '4h': 42 };
+const MR = { '1m': .0012, '5m': .0018, '15m': .0025, '1h': .004, '4h': .006 };
+const TPR = [.5, .8, 1];
+const lvl = m => m >= TPR[2] ? 3 : m >= TPR[1] ? 2 : m >= TPR[0] ? 1 : 0;
+const TL = ['TP1', 'TP2', 'TP3'];
+const LIM = tf => Math.min(1500, Math.max(400, Math.ceil(1440 / TFM[tf]) + 60));
+
+const EX_DIFF = JSON.parse(localStorage.sd_ex_diff || '{}');
+const exAdj = (sym, val) => (val == null || !isFinite(val)) ? val : val + (EX_DIFF[sym] || 0);
+let tvMode = 'primary';
+const S = {
+  sym: 'XAUUSD',
+  tf: '5m',
+  c: [],
+  px: 0,
+  sig: null,
+  ws: null,
+  syms: ALL_ITEMS.map(x => x.ex),
+  vol: {},
+  pm: {},
+  best: [],
+  busy: 0,
+  nv: 70,
+  pan: 0,
+  trk: JSON.parse(localStorage.sd_trk || '[]').filter(t => BY_EX[t.sym] && t.tf !== '15m')
+};
+
+const tps = t => {
+  const d = t.side === 'LONG' ? 1 : -1;
+  const rk = Math.abs(t.ent - t.sl);
+  return TPR.map(r => t.ent + d * r * rk);
+};
+
+const ST = {
+  PENDING: '⏳ entry ka intezar',
+  OPEN: '🟢 trade chal raha hai',
+  TP: '✅ TP HIT',
+  SL: '❌ SL HIT',
+  EXPIRED: '⌛ entry fill nahi hui',
+  MISSED: '⏭ bina entry TP tak gaya',
+  TIMEOUT: '⏱ time khatam'
+};
+
+function stx(t) {
+  const mx = t.mx || 0;
+  const L = mx >= 3 ? 3 : mx >= 2 ? 2 : mx >= 1.5 ? 1 : 0;
+  const d = t.side === 'LONG' ? 1 : -1;
+  const rk = Math.abs(t.ent - t.sl);
+  const pk = mx > 0 ? ` (peak ${fmt(t.ent + d * mx * rk)} · +${mx.toFixed(1)}R)` : '';
+  if (t.st === 'TP') {
+    const l = t.tpl || 3;
+    return `✅ TP${l} HIT` + (l < 3 ? ` (peak +${mx.toFixed(1)}R, baad mein reverse)` : '');
+  }
+  if (t.st === 'SL') {
+    return t.mx == null
+      ? '❌ SL HIT'
+      : L
+        ? `❌ SL HIT — pehle ${TL[L - 1]} tak gaya${pk}, phir reverse`
+        : mx > .1
+          ? `❌ SL HIT — sirf +${mx.toFixed(1)}R tak gaya, TP1 se pehle reverse`
+          : '❌ SL HIT — seedha ulta';
+  }
+  if (t.st === 'OPEN') return '🟢 trade chal raha hai' + (L ? ` · ${TL.slice(0, L).join(' ')} ✅ hit` : '');
+  if (t.st === 'TIMEOUT') return ST.TIMEOUT + (L ? ` · ${TL[L - 1]} tak gaya` : '');
+  return ST[t.st] || '';
+}
+
+const MG = 5, LV = 50;
+const usd = (t, r) => MG * LV * r * Math.abs(t.ent - t.sl) / t.ent;
+const pnl = t => Math.max(-MG, usd(t, t.r || 0));
+const $p = v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2);
+const fmt = p => {
+  if (!p || !isFinite(p)) return '–';
+  const s = (+p).toPrecision(5);
+  return s.includes('e') ? (+p).toFixed(8) : String(+s);
+};
+const cps = (t, q) => `<div class="cps">${[['Entry', t.ent, 'e'], ['SL', t.sl, 's'], ['TP1', tps(t)[0], 't'], ['TP2', tps(t)[1], 't'], ['TP3', t.tp, 't']].map(([l, v, c]) => `<button class="cp ${c}" data-v="${fmt(v)}">${l} ${fmt(v)}</button>`).join('')}${q ? `<button class="cp z" data-v="${fmt(q)}">Size ${fmt(q)}</button>` : ''}</div>`;
+
+const save = () => { localStorage.sd_trk = JSON.stringify(S.trk.slice(-150)); };
+const setMsg = t => { $('msg').textContent = t; };
+
+async function getJson(base, path) {
+  const res = await fetch(base + path);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+async function kl(exSym, interval, limit) {
+  const meta = BY_EX[exSym];
+  if (!meta || meta.type === 'tvonly') throw new Error('TradingView chart only');
+  const base = meta.type === 'spot' ? SPOT : FAPI;
+  const sc = meta.scale || 1;
+  const raw = await getJson(base, `klines?symbol=${meta.bn}&interval=${interval}&limit=${limit}`);
+  return raw.map(k => ({
+    t: k[0],
+    o: +k[1] * sc,
+    h: +k[2] * sc,
+    l: +k[3] * sc,
+    c: +k[4] * sc,
+    v: +k[5]
+  }));
+}
+
+const ema = (a, n) => { const k = 2 / (n + 1); let e = a[0]; return a.map(x => e = x * k + e * (1 - k)); };
+const atr = (c, n = 14) => {
+  let s = 0;
+  for (let i = Math.max(1, c.length - n); i < c.length; i++) {
+    s += Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c));
+  }
+  return s / Math.min(n, Math.max(1, c.length - 1));
+};
+const inv = c => c.map(x => ({ t: x.t, o: -x.o, h: -x.l, l: -x.h, c: -x.c, v: x.v }));
+
+const adxv = c => {
+  const p = 14;
+  let tr = 0, pd = 0, md = 0, a = 0;
+  for (let i = 1; i < c.length; i++) {
+    const u = c[i].h - c[i - 1].h;
+    const d = c[i - 1].l - c[i].l;
+    const t = Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c));
+    const P = u > d && u > 0 ? u : 0;
+    const M = d > u && d > 0 ? d : 0;
+    if (i <= p) { tr += t; pd += P; md += M; }
+    else { tr = tr - tr / p + t; pd = pd - pd / p + P; md = md - md / p + M; }
+    if (i >= p) {
+      const a1 = 100 * pd / (tr || 1);
+      const a2 = 100 * md / (tr || 1);
+      const dx = 100 * Math.abs(a1 - a2) / ((a1 + a2) || 1);
+      if (i < 2 * p) { a += dx; if (i === 2 * p - 1) a /= p; }
+      else a = (a * (p - 1) + dx) / p;
+    }
+  }
+  return a;
+};
+
+function addS(kind, hit) {
+  return (c, px, tf) => {
+    const n = c.length;
+    if (n < 210) return null;
+    const A = atr(c);
+    const cl = c.map(x => x.c);
+    const longEma = ema(cl, 200)[n - 1];
+    const k = c[n - 1];
+    if (!hit(c, cl, n, A, cl[n - 1] > longEma)) return null;
+    const ent = px;
+    const rk = Math.max(1.5 * A, Math.min(MR[tf] * Math.abs(ent), 2 * A));
+    if (rk > 3.5 * A || !(rk > 0)) return null;
+    const aV = c.slice(-30).reduce((a, x) => a + x.v, 0) / 30;
+    const aB = c.slice(-30).reduce((a, x) => a + Math.abs(x.c - x.o), 0) / 30;
+    const score = 65 + (cl[n - 1] > longEma ? 10 : 0) + (k.v > 1.3 * aV ? 8 : 0) + (k.c - k.o >= aB ? 5 : 0);
+    return { kind, ent, sl: ent - rk, tp: ent + RR * rk, mode: 'abhi', score, lv: ent, lo: ent - .1 * A, hi: ent + .1 * A, A, tsw: k.t, tfv: k.t, tpv: k.t };
+  };
+}
+
+const day = (c, t) => { const d0 = Math.floor(t / 864e5) * 864e5; return c.filter(x => x.t >= d0); };
+const sideLB = addS('London Breakout', (c, cl, n, A, up) => {
+  const k = c[n - 1], h = new Date(k.t).getUTCHours();
+  if (!up || h < 7 || h >= 11) return false;
+  const d = day(c, k.t), as = d.filter(x => new Date(x.t).getUTCHours() < 7);
+  if (!as.length || new Date(as[0].t).getUTCHours() > 0) return false;
+  const hi = Math.max(...as.map(x => x.h));
+  return k.c > hi && !d.slice(as.length, -1).some(x => x.c > hi);
+});
+const sideVW = addS('VWAP Reclaim', (c, cl, n, A, up) => {
+  const k = c[n - 1], d = day(c, k.t);
+  if (!up || d.length < 12 || k.c <= k.o) return false;
+  let pv = 0, v = 0;
+  const w = d.map(x => { pv += (x.h + x.l + x.c) / 3 * x.v; v += x.v; return pv / (v || 1); });
+  const m = d.length - 1, aV = c.slice(-30).reduce((a, x) => a + x.v, 0) / 30;
+  return k.c > w[m] && d[m - 1].c <= w[m - 1] && k.v > 1.2 * aV;
+});
+const sideOP = addS('NY Pullback', (c, cl, n, A, up) => {
+  const k = c[n - 1], h = new Date(k.t).getUTCHours(), f = ema(cl, 21)[n - 1], m = ema(cl, 50)[n - 1];
+  return up && h >= 12 && h < 16 && f > m && k.l <= f && k.c > f && k.c > k.o;
+});
+const sideSC = addS('EMA 9/15 Scalp', (c, cl, n, A, up) => {
+  const k = c[n - 1], h = new Date(k.t).getUTCHours(), f = ema(cl, 9), m = ema(cl, 15);
+  return up && h >= 7 && h < 16 && f[n - 1] > m[n - 1] && f[n - 1] > f[n - 4] && m[n - 1] > m[n - 4] && k.l <= f[n - 1] && k.c > f[n - 1] && k.c > k.o && k.c > c[n - 2].h;
+});
+
+const SF = { sc: sideSC, lb: sideLB, vw: sideVW, op: sideOP };
+const DF = { '1m': 'vw', '5m': 'lb', '15m': 'op' };
+const SM = JSON.parse(localStorage.sd_sm || '{}');
+for (const t in SM) if (!SF[SM[t]]) delete SM[t];
+
+function detect(all, tf, fs) {
+  const n = all.length - 1;
+  if (n < 80) return null;
+  const c = all.slice(0, n), px = all[n].c, ci = inv(c);
+  let best = null;
+  for (const f of fs || [SF[SM[tf] || DF[tf] || 'op']]) {
+    const a = f(c, px, tf), b = f(ci, -px, tf);
+    if (a && (!best || a.score > best.score)) best = { ...a, side: 'LONG' };
+    if (b && (!best || b.score > best.score)) best = { ...b, ent: -b.ent, sl: -b.sl, tp: -b.tp, lv: -b.lv, lo: -b.hi, hi: -b.lo, side: 'SHORT' };
+  }
+  return best && { ...best, tf, t0: Date.now() };
+}
+
+async function htf(d) {
+  try {
+    const c = await kl(d.sym, HTF[d.tf], 100);
+    const cl = c.map(x => x.c), n = cl.length - 1, e9 = ema(cl, 9)[n], e21 = ema(cl, 21)[n];
+    const up = cl[n] > e21 && e9 > e21, dn = cl[n] < e21 && e9 < e21, L = d.side === 'LONG';
+    const al = L ? up : dn, op = L ? dn : up;
+    d.score = Math.max(1, Math.min(99, d.score + (al ? 15 : op ? -20 : 0)));
+    d.bias = al ? 'bada TF saath' : op ? 'bada TF KHILAF' : 'bada TF neutral';
+  } catch (_) {}
+}
+
+function trend(c) {
+  const n = c.length - 1;
+  if (n < 60) return 0;
+  const cl = c.map(x => x.c), e9 = ema(cl, 9)[n], e21 = ema(cl, 21)[n], e50 = ema(cl, 50)[n], p = cl[n];
+  return p > e21 && e9 > e21 && e21 > e50 ? 1 : p < e21 && e9 < e21 && e21 < e50 ? -1 : 0;
+}
+
+async function mtf(force) {
+  const meta = BY_EX[S.sym];
+  if (!meta || meta.type === 'tvonly') return null;
+  const m = S.mt;
+  if (!force && m && m.sym === S.sym && Date.now() - m.ts < 60000) return m;
+  const sym = S.sym, tfs = ['1m', '5m', '1h', '4h'];
+  const cs = await Promise.all(tfs.map(t => kl(sym, t, 300).catch(() => [])));
+  if (sym !== S.sym) return m;
+  const o = { sym, ts: Date.now(), c: {} }, w = { '1m': .5, '5m': .75, '15m': 1, '1h': 1.5, '4h': 1.5 }, tr = { sym };
+  let b = 0;
+  tfs.forEach((t, i) => { o.c[t] = cs[i]; tr[t] = trend(cs[i]); b += tr[t] * w[t]; });
+  S.mt = o; S.tr = tr; S.bias = b; S.snapT = 0;
+  return o;
+}
+
+function snap(c) {
+  const n = c.length - 1, A = atr(c.slice(0, n)), px = c[n].c, cl = c.map(x => x.c), PH = [], PL = [];
+  for (let i = 3; i < n - 3; i++) {
+    let u = 1, d = 1;
+    for (let j = i - 3; j <= i + 3; j++) if (j !== i) {
+      if (c[j].h > c[i].h) u = 0;
+      if (c[j].l < c[i].l) d = 0;
+    }
+    if (u) PH.push(i);
+    if (d) PL.push(i);
+  }
+  let st = 'Range (sideways)';
+  const hs = PH.slice(-2), ls = PL.slice(-2);
+  if (hs.length > 1 && ls.length > 1) {
+    const a = c[hs[1]].h - c[hs[0]].h, b = c[ls[1]].l - c[ls[0]].l;
+    if (a > 0 && b > 0) st = 'HH/HL (uptrend)';
+    else if (a < 0 && b < 0) st = 'LH/LL (downtrend)';
+  }
+  let g = 0, l = 0;
+  for (let i = Math.max(1, n - 13); i <= n; i++) { const d = cl[i] - cl[i - 1]; d > 0 ? g += d : l -= d; }
+  const rsi = l ? 100 - 100 / (1 + g / l) : 100;
+  const rg = c.slice(-100), hi = Math.max(...rg.map(x => x.h)), lo = Math.min(...rg.map(x => x.l));
+  const res = PH.map(i => c[i].h).filter(v => v > px).sort((a, b) => a - b)[0];
+  const sup = PL.map(i => c[i].l).filter(v => v < px).sort((a, b) => b - a)[0];
+  const va = c.slice(-31, -1).reduce((a, x) => a + x.v, 0) / 30;
+  const vr = c.slice(-6, -1).reduce((a, x) => a + x.v, 0) / 5 / (va || 1);
+  return { A, px, st, rsi, pos: (px - lo) / (hi - lo || 1), res, sup, vr, ap: A / (px || 1) };
+}
+
+function mkPlan() {
+  const s = S.snap, b = S.bias || 0, px = s.px, A = s.A;
+  const dir = b >= 1.5 ? 'LONG' : b <= -1.5 ? 'SHORT' : s.st[0] === 'H' ? 'LONG' : s.st[0] === 'L' ? 'SHORT' : s.pos < .4 ? 'LONG' : s.pos > .6 ? 'SHORT' : null;
+  if (!dir) return null;
+  const d = dir === 'LONG' ? 1 : -1, lvl0 = d > 0 ? s.sup : s.res;
+  const ent = lvl0 != null ? lvl0 + d * .1 * A : px - d * .5 * A;
+  const base = lvl0 != null ? lvl0 : ent - d * 1.2 * A;
+  let sl = d > 0 ? Math.min(base - .25 * A, ent - .8 * A) : Math.max(base + .25 * A, ent + .8 * A);
+  let rk = Math.abs(ent - sl);
+  if (rk > 3.5 * A) { sl = ent - d * 3.5 * A; rk = 3.5 * A; }
+  const tp = ent + d * RR * rk;
+  const op = d > 0 ? s.res : s.sup;
+  const warn = op != null && d * (op - ent) < RR * rk * .7 ? `Raste mein ${d > 0 ? 'resistance' : 'support'} ${fmt(op)} hai` : '';
+  const al = d * b, r = d > 0 ? s.rsi : 100 - s.rsi;
+  let q = 40 + (al >= 3 ? 20 : al >= 1.5 ? 12 : al <= -1.5 ? -12 : 0);
+  q += s.st[0] === (d > 0 ? 'H' : 'L') ? 8 : s.st[0] === (d > 0 ? 'L' : 'H') ? -8 : 0;
+  q += r < 68 && r > 35 ? 6 : r > 72 ? -8 : 0;
+  q += s.vr >= 1 ? 6 : -4;
+  q += rk / Math.abs(ent || 1) < MR[S.tf] ? -10 : 0;
+  q += warn ? -10 : 0;
+  return { sym: S.sym, tf: S.tf, side: dir, ent, sl, tp, A, q: Math.max(1, Math.min(95, Math.round(q))), warn, kind: 'PLAN', plan: 1 };
+}
+
+function renderPlan() {
+  const el = $('pl');
+  if (!el) return;
+  const meta = BY_EX[S.sym];
+  if (!meta || meta.type === 'tvonly') {
+    el.innerHTML = `<b>📊 ${S.sym} (${meta ? meta.name : ''})</b><br><span class="m">Live EXNESS TradingView chart upar chal raha hai. Scanner aur trade plan Crypto, Metals, aur Spot USD Forex pairs ke liye active hain.</span>`;
+    return;
+  }
+  if (S.c.length < 60) return;
+  const key = S.sym + S.tf + (S.c[S.c.length - 2] || {}).t;
+  if (key !== S.pk || Date.now() - (S.snapT || 0) > 3000) {
+    S.snap = snap(S.c); S.pl = mkPlan(); S.snapT = Date.now(); S.pk = key;
+  }
+  const diff = EX_DIFF[S.sym] || 0;
+  const s = S.snap, p = S.pl, px = exAdj(S.sym, S.px), TF = ['1m', '5m', '1h', '4h'];
+  const pc = v => ((v - S.px) / (S.px || 1) * 100).toFixed(2) + '%';
+  const b = S.bias || 0, tr = S.tr && S.tr.sym === S.sym ? S.tr : null;
+  const ch = tr ? TF.map(t => `<span class="ch ${tr[t] > 0 ? 'g' : tr[t] < 0 ? 'r' : ''}">${t}${tr[t] > 0 ? '↑' : tr[t] < 0 ? '↓' : '↔'}</span>`).join('') : '<span class="m">bade timeframe load ho rahe hain...</span>';
+  let o = `<b>${b >= 1.5 ? '📈 BULLISH' : b <= -1.5 ? '📉 BEARISH' : '↔ NEUTRAL / RANGE'}</b> ${S.sym} ${diff !== 0 ? `(Exness Synced ${diff >= 0 ? '+' : ''}${fmt(diff)})` : ''}<br>${ch}<br><span class="m">Structure ${s.st} · RSI ${s.rsi.toFixed(0)} · ATR ${(s.ap * 100).toFixed(2)}% · Vol ${s.vr.toFixed(1)}x</span><br><span class="m">Res ${s.res ? fmt(exAdj(S.sym, s.res)) + ' (' + pc(s.res) + ')' : '—'} · Sup ${s.sup ? fmt(exAdj(S.sym, s.sup)) + ' (' + pc(s.sup) + ')' : '—'}</span>`;
+  const risk = +$('rk').value || 1;
+  if (p) {
+    const pe = { ...p, ent: exAdj(S.sym, p.ent), sl: exAdj(S.sym, p.sl), tp: exAdj(S.sym, p.tp) };
+    const d = p.side === 'LONG' ? 1 : -1;
+    const q = risk / Math.max(1e-9, Math.abs(pe.ent - pe.sl));
+    o += `<div class="pp"><b class="${d > 0 ? 'g' : 'r'}">PLAN ${p.side} ${p.tf}</b> · Quality ${p.q}%<br>${cps(pe)}<br><span class="m">$${risk} risk → TP1 +$${risk * TPR[0]} · TP2 +$${risk * TPR[1]} · TP3 +$${risk * RR} · size ${fmt(q)}</span>${p.warn ? `<br><span class="w">⚠ ${p.warn}</span>` : ''}</div>`;
+  }
+  if (o !== S.plh) { el.innerHTML = o; S.plh = o; }
+}
+
+function add(d) {
+  const o = S.trk.find(t => t.sym === d.sym && t.tf === d.tf && t.side === d.side && (t.st === 'OPEN' || t.st === 'PENDING') && Date.now() - t.t0 < 18e5);
+  if (o) return o;
+  Object.assign(d, { id: Date.now() + Math.random(), st: d.mode === 'abhi' ? 'OPEN' : 'PENDING', age: 0, hold: 0, r: null });
+  S.trk.push(d); save();
+  return d;
+}
+
+function step(T, k, live) {
+  const d = T.side === 'LONG' ? 1 : -1;
+  const H = d > 0 ? k.h : -k.l, L = d > 0 ? k.l : -k.h;
+  const E = d * T.ent, SL = d * T.sl, TP = d * T.tp;
+  if (T.st === 'PENDING') {
+    if (H >= TP && L > E) { T.st = 'MISSED'; return 1; }
+    if (L <= E) T.st = 'OPEN';
+    else if (!live && ++T.age > EXP[T.tf] * TFM[T.tf]) { T.st = 'EXPIRED'; return 1; }
+    return 0;
+  }
+  if (T.st === 'OPEN') {
+    if (T.mx == null) T.mx = 0;
+    if (L <= SL) {
+      const m = T.mx, l = lvl(m);
+      if (l) { T.st = 'TP'; T.tpl = l; T.r = TPR[l - 1]; }
+      else { T.st = 'SL'; T.r = -1; }
+      return 1;
+    }
+    const mf = (H - E) / Math.max(1e-9, Math.abs(T.ent - T.sl));
+    if (mf > T.mx) T.mx = mf;
+    if (H >= TP) { T.st = 'TP'; T.tpl = 3; T.r = RR; return 1; }
+    if (!live && ++T.hold > HOLD[T.tf] * TFM[T.tf]) {
+      const m = T.mx || 0, l = lvl(m);
+      if (l) { T.st = 'TP'; T.tpl = l; T.r = TPR[l - 1]; return 1; }
+      T.st = 'TIMEOUT'; T.r = +(d * (k.c - T.ent) / Math.max(1e-9, Math.abs(T.ent - T.sl))).toFixed(2);
+      return 1;
+    }
+  }
+  return 0;
+}
+
+const liveR = t => {
+  const p = t === S.sig && S.sym === t.sym ? S.px : S.pm[t.sym];
+  if (t.st !== 'OPEN' || !p) return t.r;
+  return (t.side === 'LONG' ? 1 : -1) * (p - t.ent) / Math.max(1e-9, Math.abs(t.ent - t.sl));
+};
+
+function bestNow(all, tf) {
+  const n = all.length - 1;
+  if (n < 60) return null;
+  const c = all.slice(0, n), cl = c.map(x => x.c), A = atr(c), k = c[n - 1], px = all[n].c;
+  if (!(A > 0)) return null;
+  const f = ema(cl, 9), m = ema(cl, 15), d = f[n - 1] >= m[n - 1] ? 1 : -1;
+  const rk = Math.max(1.5 * A, Math.min(MR[tf] * px, 2 * A));
+  const aV = c.slice(-30).reduce((a, x) => a + x.v, 0) / 30;
+  const score = Math.round(35 + Math.min(1, Math.abs(f[n - 1] - m[n - 1]) / A) * 10 + (d * (f[n - 1] - f[n - 4]) > 0 ? 6 : 0) + (d * (cl[n - 1] - ema(cl, 200)[n - 1]) > 0 ? 8 : 0) + (d * (k.c - k.o) > 0 ? 3 : 0) + (k.v > aV ? 2 : 0));
+  return { kind: 'Best available (kamzor)', fb: 1, side: d > 0 ? 'LONG' : 'SHORT', ent: px, sl: px - d * rk, tp: px + d * RR * rk, mode: 'abhi', score, lv: px, lo: px - .1 * A, hi: px + .1 * A, A, tsw: k.t, tfv: k.t, tpv: k.t, tf, t0: Date.now() };
+}
+
+async function scan(tf, auto) {
+  if (S.busy) return;
+  S.busy = 1;
+  document.querySelectorAll('.sc').forEach(b => b.disabled = 1);
+  try {
+    const list = SCANNABLE.filter(x => inCat(x.ex)).map(x => x.ex);
+    const q = [...list], res = [];
+    let n = 0, err = '';
+    const wk = async () => {
+      while (q.length) {
+        const s = q.shift();
+        try {
+          const c = await kl(s, tf, LIM(tf));
+          const d = detect(c, tf, Object.values(SF)) || bestNow(c, tf);
+          if (d) { d.sym = s; res.push(d); }
+        } catch (e) { err = s + ': ' + e.message; }
+        setMsg(`${tf} scan: ${++n}/${list.length} Exness market · ${res.length} setup mile`);
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, wk));
+    res.sort((a, b) => (a.fb | 0) - (b.fb | 0) || b.score - a.score);
+    const top = res.slice(0, 10);
+    await Promise.all(top.map(htf));
+    const min = +$('min').value, pick = top.slice(0, 1);
+    const t0s = Date.now();
+    if (!res.length && err) { S.best = []; render(); throw new Error(err); }
+    S.best = pick.map(d => {
+      if (d.score < min && !d.fb) d.kind += ' (kamzor)';
+      const x = add(d);
+      if (auto && x.t0 >= t0s) x.auto = 1;
+      return x;
+    });
+    save();
+    setMsg(pick.length ? `${tf} scan complete: ${list.length} market check hue.` : `${tf} pe abhi koi setup nahi.`);
+    render();
+    if (pick.length && !auto) { S.sym = pick[0].sym; S.tf = tf; await load(S.best[0]); }
+  } catch (e) {
+    setMsg('Scan error: ' + e.message);
+  }
+  S.busy = 0;
+  document.querySelectorAll('.sc').forEach(b => b.disabled = 0);
+}
+
+function resolve(v) {
+  const clean = (v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!clean) return S.sym;
+  if (BY_EX[clean]) return clean;
+  if (BY_EX[clean + 'USD']) return clean + 'USD';
+  const hit = ALL_ITEMS.find(x => x.ex.startsWith(clean) || x.name.toUpperCase().includes(clean));
+  return hit ? hit.ex : null;
+}
+
+async function analyse(silent) {
+  const meta = BY_EX[S.sym];
+  if (!meta || meta.type === 'tvonly') {
+    S.sig = null;
+    if (!silent) setMsg('Chart EXNESS live hai; scanner Crypto, Metals aur Spot USD Forex ke liye chalta hai.');
+    return;
+  }
+  const d = detect(S.c, S.tf);
+  if (!d) {
+    S.sig = null;
+    if (!silent) setMsg('Abhi confirmed setup nahi — neeche trade plan dekhein.');
+    return;
+  }
+  d.sym = S.sym;
+  await htf(d);
+  const min = +$('min').value;
+  if (d.score >= min) S.sig = add(d);
+  else { d.weak = 1; S.sig = d; }
+  setMsg(d.weak ? `Kamzor setup (${d.score} < ${min}).` : 'Setup live track ho raha hai.');
+}
+
+async function load(pin, skip) {
+  $('sy').textContent = S.sym;
+  tabs();
+  tvChart();
+  const meta = BY_EX[S.sym];
+  if (!meta || meta.type === 'tvonly') {
+    S.c = []; S.px = 0; S.sig = null;
+    if (S.ws) {
+      if (typeof S.ws === 'number') clearInterval(S.ws);
+      else try { S.ws.close(); } catch (_) {}
+      S.ws = null;
+    }
+    $('dot').classList.remove('on');
+    setMsg(`${S.sym}: TradingView EXNESS live chart active.`);
+    upd();
+    return;
+  }
+  setMsg('Chart & market data load ho raha hai...');
+  try { S.c = await kl(S.sym, S.tf, LIM(S.tf)); }
+  catch (e) { setMsg('Data load nahi hua: ' + e.message); return; }
+  S.px = S.c[S.c.length - 1].c;
+  S.pk = null;
+  conn();
+  S.sig = pin || S.trk.find(t => t.sym === S.sym && (t.st === 'PENDING' || t.st === 'OPEN')) || null;
+  if (!S.sig && !skip) await analyse();
+  mtf().then(() => { S.snapT = 0; upd(); }).catch(() => {});
+  upd();
+}
+
+function liveCheck(p, sym) {
+  let ch = 0;
+  for (const t of S.trk) {
+    if (t.sym === sym && (t.st === 'PENDING' || t.st === 'OPEN') && step(t, { h: p, l: p, c: p }, 1)) {
+      t.tc = Date.now(); ch = 1;
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+  }
+  if (ch) { save(); render(); }
+}
+
+function apply(b, sym, tf) {
+  if (sym !== S.sym || tf !== S.tf) return;
+  const L = S.c[S.c.length - 1];
+  if (L && b.t < L.t) return;
+  if (L && L.t === b.t) S.c[S.c.length - 1] = b;
+  else {
+    S.c.push(b);
+    if (S.c.length > 1700) S.c.shift();
+    if (!S.sig || S.sig.sym !== sym) analyse(1).then(() => upd());
+  }
+  S.px = b.c; S.last = Date.now();
+  liveCheck(b.c, sym);
+}
+
+function conn() {
+  if (S.ws) {
+    if (typeof S.ws === 'number') clearInterval(S.ws);
+    else try { S.ws.close(); } catch (_) {}
+    S.ws = null;
+  }
+  const meta = BY_EX[S.sym];
+  if (!meta || meta.type === 'tvonly') return;
+  const sym = S.sym, tf = S.tf;
+  $('dot').classList.add('on');
+  S.wt = S.last = Date.now();
+  S.ws = setInterval(async () => {
+    if (sym !== S.sym || tf !== S.tf) return;
+    try {
+      const bars = await kl(sym, tf, 2);
+      S.wt = Date.now();
+      $('dot').classList.add('on');
+      bars.forEach(b => apply(b, sym, tf));
+    } catch (_) {
+      $('dot').classList.remove('on');
+    }
+  }, 2000);
+}
+
+function tabs() {
+  $('tfs').innerHTML = Object.keys(TFM).map(t => `<button class="${t === S.tf ? 'a' : ''}" data-t="${t}">${t}</button>`).join('');
+}
+
+function upd() {
+  renderPlan();
+  const diff = EX_DIFF[S.sym] || 0;
+  const dispPx = S.px ? exAdj(S.sym, S.px) : 0;
+  $('pr').textContent = dispPx ? fmt(dispPx) : 'EXNESS';
+  const ag = Math.round((Date.now() - (S.last || Date.now())) / 1e3);
+  $('ag').textContent = (S.px
+    ? (ag < 10 ? '🟢 live' : '🟠 ' + ag + 's feed') + ' · Exness: ' + fmt(dispPx) + (diff !== 0 ? ` (Raw: ${fmt(S.px)}, Diff: ${diff >= 0 ? '+' : ''}${fmt(diff)})` : '')
+    : 'EXNESS TradingView live chart');
+  const T = S.sig;
+  if (!T || T.sym !== S.sym) { $('sb').textContent = ''; return; }
+  const r = liveR(T);
+  const rs = r == null ? '' : ` · ${r >= 0 ? '+' : ''}${(+r).toFixed(2)}R`;
+  $('sb').innerHTML = `<span class="${T.side === 'LONG' ? 'g' : 'r'}">${T.side} ${T.tf}</span> · ${T.st ? stx(T) : '<span class="w">kamzor setup</span>'}${rs}`;
+}
+
+const exSym = () => S.best[0] ? S.best[0].sym : S.sym;
+function exUI() {
+  const x = exSym(), meta = BY_EX[x] || { name: x }, diff = EX_DIFF[x] || 0;
+  const rawPx = x === S.sym ? S.px : S.pm[x];
+  $('ex').placeholder = `Exness par ${meta.name} (${x}) ki price likhein`;
+  if (diff !== 0) {
+    const syncedNow = rawPx ? fmt(rawPx + diff) : 'synced';
+    $('exm').innerHTML = `✅ <b>Exness Synced: ${syncedNow}</b> (${diff >= 0 ? '+' : ''}${fmt(diff)} diff vs raw ${rawPx ? fmt(rawPx) : 'feed'})`;
+  } else {
+    $('exm').textContent = `${meta.name} (${x}): Exness aur raw feed mein farq ho to Exness ki live price likh kar Sync dabayen.`;
+  }
+}
+
+function applyExnessSync() {
+  const x = exSym(), v = +$('ex').value, b = x === S.sym ? S.px : S.pm[x];
+  if (!$('ex').value.trim()) {
+    delete EX_DIFF[x];
+  } else if (b && isFinite(v) && Math.abs(v / b - 1) < 0.25) {
+    EX_DIFF[x] = v - b;
+  } else {
+    setMsg('Price zyada door lag rahi hai ya data load nahi hua, pehle chart load hone dein.');
+    return;
+  }
+  localStorage.sd_ex_diff = JSON.stringify(EX_DIFF);
+  $('ex').value = '';
+  S.plh = '';
+  render(); upd(); exUI();
+}
+
+$('ex').onchange = applyExnessSync;
+$('exSync').onclick = applyExnessSync;
+$('exRst').onclick = () => {
+  const x = exSym();
+  delete EX_DIFF[x];
+  localStorage.sd_ex_diff = JSON.stringify(EX_DIFF);
+  $('ex').value = '';
+  S.plh = '';
+  render(); upd(); exUI();
+};
+setInterval(exUI, 1500);
+
+function card(t) {
+  const diff = EX_DIFF[t.sym] || 0;
+  const adj = { ...t, ent: exAdj(t.sym, t.ent), sl: exAdj(t.sym, t.sl), tp: exAdj(t.sym, t.tp) };
+  const risk = +$('rk').value || 1;
+  const q = risk / Math.max(1e-9, Math.abs(adj.ent - adj.sl));
+  return `<div class="card ${t.side[0]}" data-id="${t.id || ''}">
+    <div class="h">${t.side} ${t.sym}<span class="tag">${t.tf}</span></div>
+    <p class="m">${t.mode === 'abhi' ? 'Abhi entry' : 'Limit entry'} · button dabayen, price copy hoga:</p>
+    ${cps(adj, diff !== 0 ? 0 : q)}
+    <p class="m">${t.kind || 'Setup'} · Score ${t.score}% · 1:${RR}${t.bias ? ' · ' + t.bias : ''}</p>
+    <p class="m">$${risk} risk → TP1 +$${risk * TPR[0]} · TP2 +$${risk * TPR[1]} · TP3 +$${risk * RR} ${diff !== 0 ? `· Exness synced (${diff >= 0 ? '+' : ''}${fmt(diff)})` : '· size ' + fmt(q)}</p>
+    ${t.weak ? '<p class="w">⚠ Score kam hai — skip karein</p>' : ''}
+    ${t.st ? `<p>${stx(t)}</p>` : ''}
+  </div>`;
+}
+
+function render() {
+  $('best').innerHTML = S.best.length ? S.best.map(card).join('') : '<div class="m" style="padding:0 12px">AUTO 1m / 5m dabayein.</div>';
+  const cl = S.trk.filter(t => ['TP', 'SL', 'TIMEOUT'].includes(t.st));
+  const W = cl.filter(t => t.r > 0), Ls = cl.filter(t => !(t.r > 0));
+  const gp = W.reduce((a, t) => a + pnl(t), 0), gl = -Ls.reduce((a, t) => a + pnl(t), 0);
+  const n = cl.length, net$ = gp - gl;
+  const op = S.trk.filter(t => ['OPEN', 'PENDING'].includes(t.st)).length;
+  $('st').innerHTML = n
+    ? `<div class="sg"><div>Total band<b>${n}</b></div><div>Chal rahi<b>${op}</b></div><div>Profit<b class="g">${W.length}</b></div><div>Loss<b class="r">${Ls.length}</b></div><div style="grid-column:1/3">Net<b class="${net$ >= 0 ? 'g' : 'r'}">${$p(net$)}</b></div></div>`
+    : '<span class="m">Abhi koi trade band nahi hua.</span>';
+  $('trk').innerHTML = [...S.trk].reverse().slice(0, 25).map(t => {
+    const r = liveR(t);
+    return `<div class="tr" data-id="${t.id}"><span class="${t.side === 'LONG' ? 'g' : 'r'}">${t.side[0]} ${t.sym} ${t.tf}</span><span>${stx(t)}${r == null ? '' : ` ${r >= 0 ? '+' : ''}${(+r).toFixed(1)}R`}</span></div>`;
+  }).join('');
+}
+
+function getTvSymbol(meta) {
+  if (!meta) return 'BINANCE:BTCUSDT';
+  if (tvMode === 'binance') {
+    if (meta.bn && (meta.type === 'fapi' || meta.type === 'spot')) {
+      const base = meta.bn.replace(/^1000/, '');
+      return 'BINANCE:' + base;
+    }
+    return meta.tvAlt || meta.tv || 'OANDA:XAUUSD';
+  }
+  if (tvMode === 'alt') return meta.tvAlt || meta.tv || 'BINANCE:BTCUSDT';
+  return meta.tv || meta.tvAlt || 'BINANCE:BTCUSDT';
+}
+
+function syncTvBar(meta, tvSym) {
+  $('tvPrimary').classList.toggle('on', tvMode === 'primary');
+  $('tvAlt').classList.toggle('on', tvMode === 'alt');
+  $('tvBn').classList.toggle('on', tvMode === 'binance');
+  $('tvlbl').textContent = `Feed: ${tvSym}`;
+  $('tvAlt').disabled = !(meta && meta.tvAlt);
+}
+
+let tvKey = '';
+function tvChart(force) {
+  const meta = BY_EX[S.sym];
+  const tvSym = getTvSymbol(meta);
+  syncTvBar(meta, tvSym);
+  const key = tvSym + ':' + S.tf + ':' + tvMode;
+  if (!force && key === tvKey) return;
+  tvKey = key;
+  $('tv').innerHTML = `<iframe title="TradingView chart" style="width:100%;height:100%;border:0" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${TFM[S.tf]}&theme=dark&style=1&timezone=Asia%2FKarachi"></iframe>`;
+}
+
+$('tvPrimary').onclick = () => { tvMode = 'primary'; tvChart(1); };
+$('tvAlt').onclick = () => { tvMode = 'alt'; tvChart(1); };
+$('tvBn').onclick = () => { tvMode = 'binance'; tvChart(1); };
+
+function chips() {
+  const v = $('cat').value;
+  const items = v ? EXNESS_DB[v] : ALL_ITEMS;
+  $('chips').innerHTML = items.map(x => `<button class="cp" data-s="${x.ex}" title="${x.name}">${x.ex}</button>`).join('');
+}
+
+$('cat').onchange = chips;
+$('chips').onclick = e => {
+  const v = e.target.dataset.s;
+  if (v) { $('q').value = v; $('an').click(); }
+};
+chips();
+
+$('tfs').onclick = e => { const t = e.target.dataset.t; if (t) { S.tf = t; load(); } };
+$('an').onclick = async () => {
+  const s = resolve($('q').value);
+  if (!s) return setMsg('Symbol nahi mila.');
+  S.sym = s;
+  await load();
+};
+$('q').onkeydown = e => e.key === 'Enter' && $('an').click();
+document.querySelectorAll('.sc').forEach(b => b.onclick = () => scan(b.dataset.tf));
+
+const openTr = e => {
+  const el = e.target.closest('[data-id]');
+  if (!el) return;
+  const t = S.trk.find(x => String(x.id) === el.dataset.id) || S.best.find(x => String(x.id) === el.dataset.id);
+  if (t) { S.sym = t.sym; S.tf = t.tf; load(t); scrollTo(0, 0); }
+};
+$('best').onclick = openTr;
+$('trk').onclick = openTr;
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.cp');
+  if (!b || !b.dataset.v) return;
+  const v = b.dataset.v, t = b.textContent;
+  const done = () => {
+    b.classList.add('ok'); b.textContent = '✓ Copied ' + v;
+    setTimeout(() => { b.classList.remove('ok'); b.textContent = t; }, 900);
+  };
+  const fb = () => {
+    const a = document.createElement('textarea');
+    a.value = v; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    a.remove(); done();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, fb);
+  else fb();
+});
+
+$('clr').onclick = () => { S.trk = []; S.best = []; save(); render(); };
+$('rk').oninput = render;
+
+const STN = { sc: 'EMA 9/15 Scalp', lb: 'London Breakout', vw: 'VWAP Reclaim', op: 'NY Pullback' };
+async function btCore(tf, list, lim, prog) {
+  const Rs = { sc: [], lb: [], vw: [], op: [] };
+  const strat = { sc: [sideSC], lb: [sideLB], vw: [sideVW], op: [sideOP] };
+  const q = [...list];
+  let n = 0;
+  const wk = async () => {
+    while (q.length) {
+      const sym = q.shift();
+      let c;
+      try { c = await kl(sym, tf, lim); } catch (_) { continue; }
+      prog && prog(++n);
+      for (const key in strat) {
+        let i = 210;
+        while (i < c.length - 2) {
+          const d = detect(c.slice(Math.max(0, i + 1 - LIM(tf)), i + 1), tf, strat[key]);
+          if (!d) { i++; continue; }
+          const T = { ...d, sym, st: 'OPEN', age: 0, hold: 0 };
+          let j = i + 1, done = 0;
+          for (; j < c.length; j++) if (step(T, c[j], 0)) { done = 1; break; }
+          if (!done) break;
+          if (['TP', 'SL', 'TIMEOUT'].includes(T.st)) Rs[key].push(T);
+          i = j + 1;
+        }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, wk));
+  return Rs;
+}
+
+$('mab').onclick = async () => {
+  if (S.busy) return;
+  S.busy = 1; $('mab').disabled = 1;
+  try {
+    const list = SCANNABLE.filter(x => inCat(x.ex)).slice(0, 12).map(x => x.ex);
+    const Rs = await btCore('5m', list, 600, k => { $('ma').innerHTML = `<div class="m">Analyze: ${k}/${list.length}</div>`; });
+    const rows = Object.entries(STN).map(([k, name]) => {
+      const a = Rs[k], w = a.filter(t => t.r > 0).length;
+      return { k, name, n: a.length, wr: a.length ? w / a.length * 100 : 0, u: a.reduce((x, t) => x + pnl(t), 0) };
+    }).sort((a, b) => b.u - a.u);
+    const best = rows[0];
+    $('ma').innerHTML = `<div class="sg" style="grid-template-columns:1fr"><div><b>Best: ${best.name}</b><br>${best.n} trades · win ${best.wr.toFixed(0)}% · ${$p(best.u)}<br><button class="cbn" style="width:100%;margin-top:8px;border-color:var(--g);color:var(--g)" data-ap="5m:${best.k}">✅ 5m par ${best.name} lagao</button></div></div>`;
+  } catch (e) { $('ma').innerHTML = `<div class="r">${e.message}</div>`; }
+  $('mab').disabled = 0; S.busy = 0;
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ap]');
+  if (!b) return;
+  const [tf, k] = b.dataset.ap.split(':');
+  SM[tf] = k; localStorage.sd_sm = JSON.stringify(SM);
+  if ($('sm' + tf)) $('sm' + tf).value = k;
+  setMsg(`${tf} strategy updated: ${STN[k]}`);
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-b]');
+  if (!b || S.busy) return;
+  const tf = b.dataset.b;
+  S.busy = 1;
+  try {
+    const list = SCANNABLE.filter(x => inCat(x.ex)).slice(0, 15).map(x => x.ex);
+    const Rs = await btCore(tf, list, 600, k => { $('bt').innerHTML = `<div class="m">${tf} backtest: ${k}/${list.length}</div>`; });
+    $('bt').innerHTML = `<div class="sg">${Object.entries(STN).map(([k, nm]) => {
+      const a = Rs[k], w = a.filter(t => t.r > 0).length, u = a.reduce((x, t) => x + pnl(t), 0);
+      return `<div><b>${nm}</b>Trades: ${a.length}<br>Win: ${a.length ? Math.round(w / a.length * 100) : 0}%<br>Net: <span class="${u >= 0 ? 'g' : 'r'}">${$p(u)}</span></div>`;
+    }).join('')}</div>`;
+  } catch (err) { $('bt').innerHTML = `<div class="r">${err.message}</div>`; }
+  S.busy = 0;
+});
+
+['1m', '5m'].forEach(t => {
+  const e = $('sm' + t);
+  e.value = SM[t] || DF[t];
+  e.onchange = () => { SM[t] = e.value; localStorage.sd_sm = JSON.stringify(SM); };
+});
+
+S.auto = localStorage.getItem('autoTf') || '';
+S.ast = S.auto ? 'on' : 'off';
+let aT = null;
+function autoNext() {
+  clearTimeout(aT);
+  if (!S.auto) return;
+  const ms = TFM[S.auto] * 6e4;
+  S.anext = Math.ceil(Date.now() / ms) * ms + 4000;
+  aT = setTimeout(async () => { await scan(S.auto, 1); autoNext(); }, Math.max(1000, S.anext - Date.now()));
+}
+function autoUI() {
+  const el = $('au');
+  if (S.ast === 'on') {
+    const sec = Math.max(0, Math.round(((S.anext || Date.now()) - Date.now()) / 1000));
+    el.innerHTML = `<div class="m">🟢 <b>Auto ON — ${S.auto}</b> · Next scan ${Math.floor(sec / 60)}m ${sec % 60}s</div><button class="cbn" style="width:100%;margin-top:8px;border-color:var(--r);color:var(--r)" data-a="off">⏹ Auto OFF karein</button>`;
+  } else if (S.ast === 'ask') {
+    el.innerHTML = `<p>Auto kis time frame par chalana hai?</p><div class="row"><button class="cbn" data-a="1m">1m</button><button class="cbn" data-a="5m">5m</button></div>`;
+  } else {
+    el.innerHTML = `<div class="m">Auto OFF hai.</div><button class="cbn" style="width:100%;margin-top:8px;border-color:var(--g);color:var(--g)" data-a="ask">🤖 Auto ON karein</button>`;
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'ask') S.ast = 'ask';
+  else if (a === 'off') { S.auto = ''; S.ast = 'off'; localStorage.removeItem('autoTf'); clearTimeout(aT); }
+  else { S.auto = a; S.ast = 'on'; localStorage.setItem('autoTf', a); scan(a, 1); autoNext(); }
+  autoUI();
+});
+setInterval(autoUI, 1000);
+if (S.auto) autoNext();
+autoUI();
+
+$('dl').innerHTML = ALL_ITEMS.map(x => `<option value="${x.ex}">${x.name} (${x.cat})</option>`).join('');
+setInterval(upd, 1000);
+render();
+exUI();
+load();
+</script>
+</body>
+</html>
